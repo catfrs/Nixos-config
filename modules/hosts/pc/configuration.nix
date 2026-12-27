@@ -169,6 +169,18 @@
 
     nix.settings.experimental-features = ["nix-command" "flakes"];
 
+    nix.gc = {
+      automatic = true;
+      dates = ["10:00" "15:00"];
+      options = "--delete-older-than 7d";
+      persistent = true;
+    };
+
+    nix.optimise = {
+      automatic = true;
+      dates = ["10:30" "15:30"];
+    };
+
     hardware.opentabletdriver.enable = true;
     hardware.bluetooth.enable = true;
 
