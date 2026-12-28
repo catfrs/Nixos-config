@@ -6,10 +6,10 @@
   }: {
     packages.taiko-rs = let
       pname = "taiko-rs";
-      version = "cd169d3";
+      version = "1.7.2";
       src = pkgs.fetchurl {
-        url = "https://github.com/Lynerrr/taiko-rs/releases/download/latest/taiko-rs-linux-x64.tar.gz";
-        hash = "sha256-NX8TmfovHX9RtB7tmZdY+fRK8IpPIH54DPHedcgoHcY=";
+        url = "https://github.com/taiko-rs/taiko-rs/releases/download/latest/taiko-rs-linux-x64.tar.gz";
+        hash = "sha256-UHoqpWnoggJ4vvIM3vc7kniVN8agS4SmDMxiuRwpGHI=";
       };
       # winit/wgpu dlopen these at runtime; autoPatchelf only covers DT_NEEDED.
       runtimeLibs = with pkgs; [
@@ -23,6 +23,7 @@
         libxrandr
         pipewire
         stdenv.cc.cc.lib
+        systemd
         vulkan-loader
         wayland
       ];
