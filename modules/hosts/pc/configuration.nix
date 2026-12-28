@@ -14,7 +14,7 @@
     imports = [
       # Include the results of the hardware scan.
       self.nixosModules.pcHardware
-      # self.nixosModules.cursor
+      self.nixosModules.cursor
       self.nixosModules.zen
       self.nixosModules.osu
       self.nixosModules.tosu
@@ -157,6 +157,7 @@
         alcom
         unityhub
         nix-ld
+        fluxer-bin
       ];
     };
 
