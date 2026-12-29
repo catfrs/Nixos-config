@@ -5,6 +5,7 @@
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
 
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     wrapper-modules.url = "github:BirdeeHub/nix-wrapper-modules";
     roxysu.url = "github:Yon-Luc/Roxysu";
     osu-stable-nixos.url = "github:MiPSR/osu-stable-nixos";
