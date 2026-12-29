@@ -23,7 +23,32 @@
       self.nixosModules.roxysu
       self.nixosModules.taiko-rs
       self.nixosModules.vr
+      self.nixosModules.feature-eac
     ];
+
+    # ======================================================================
+    # REMOVED FOR EASY ANTI-CHEAT / FORTNITE - grouped here for easy revert.
+    # modules/features/eac.nix (imported above) replaces these settings.
+    #
+    # To revert: uncomment the lines below, remove
+    # `self.nixosModules.feature-eac` from the imports above, rebuild with
+    # `sudo nixos-rebuild boot --flake ~/yuri#pc`, and disable Secure Boot in
+    # the firmware setup first - with Secure Boot enforcing, only the
+    # CachyOS-signed kernel/loader generations can boot.
+    #
+    # 1) Zen kernel: replaced by the CachyOS-signed EAC kernel
+    #    (pkgs.linuxPackages_cachyos-eac-bin, set by the eac module) that
+    #    Fortnite's Easy Anti-Cheat v2 requires. Only one
+    #    boot.kernelPackages can be selected at a time, so keeping this
+    #    line would make the build fail with conflicting definitions.
+    # boot.kernelPackages = pkgs.linuxPackages_zen;
+    #
+    # 2) Heroic launcher: superseded by the official Epic Games Launcher
+    #    (installed by the eac module). Fortnite can't run through Heroic:
+    #    EAC v2 only installs its anti-cheat service through Epic's
+    #    official launcher.
+    #    To restore: re-add `heroic` to users.users.catfr.packages below.
+    # heroic
 
     environment.shellAliases = {
       cln = "sudo nix-collect-garbage -d && sudo nix-store --optimise";
@@ -127,7 +152,6 @@
         steam
         protonup-qt
         prismlauncher
-        heroic
         krita
         pinta
         spotify
@@ -187,13 +211,18 @@
     environment.systemPackages = with pkgs; [
       fastfetch
       ntfs3g
+      # Secure Boot key management for the EAC boot chain (key creation,
+      # enrollment, status checks).
+      sbctl
     ];
 
     # MIPS
     boot = {
       consoleLogLevel = 3;
       kernelModules = ["uinput"];
-      kernelPackages = pkgs.linuxPackages_zen;
+      # kernelPackages now comes from the eac module (CachyOS-signed EAC
+      # kernel). The old zen kernel line lives in the removed-settings
+      # block near the top of this file.
 
       kernel.sysctl = {
         "vm.swappiness" = 10;
