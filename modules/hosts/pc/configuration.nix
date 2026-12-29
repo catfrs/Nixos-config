@@ -36,7 +36,6 @@
     programs = {
       osu = {
         enable = true;
-        osufix.enable = true;
       };
       tosu.enable = true;
       tosuPlugins.maniaMapAnalyser = {

@@ -1,8 +1,4 @@
-{
-  self,
-  inputs,
-  ...
-}: {
+{self, ...}: {
   perSystem = {
     pkgs,
     lib,
@@ -11,13 +7,13 @@
   }: {
     packages.osu = let
       pname = "osu-lazer-bin";
-      version = "2026.1115.0";
+      version = "2026.1223.1";
       nativeWayland = false;
       src =
         {
           x86_64-linux = pkgs.fetchurl {
             url = "https://github.com/ppy/osu/releases/download/${version}-lazer/osu.AppImage";
-            hash = "sha256-ROqHd7gjAHqg7bibdOF/V7BpiomsAXdH9ysBE1Me754=";
+            hash = "sha256-uDmFdTLuzgD3TICGO4f8knu4GDEsbgyJ2XXeD4PomT0=";
           };
         }.${
           system
@@ -53,7 +49,7 @@
       else
         pkgs.appimageTools.wrapType2 {
           inherit pname version src meta;
-          extraPkgs = p: with p; [icu vulkan-loader];
+          extraPkgs = p: with p; [icu];
           extraInstallCommands = let
             contents = pkgs.appimageTools.extract {inherit pname version src;};
           in ''
@@ -61,51 +57,13 @@
             mv -v $out/bin/${pname} $out/bin/osu!
             wrapProgram $out/bin/osu! \
               ${lib.optionalString nativeWayland "--set SDL_VIDEODRIVER wayland"} \
-              --set OSU_EXTERNAL_UPDATE_PROVIDER 1 \
-              --set __GLX_VENDOR_LIBRARY_NAME nvidia \
-              --set __VK_ICD_FILENAMES /run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json
+              --set OSU_EXTERNAL_UPDATE_PROVIDER 1
             install -m 444 -D ${contents}/osu!.desktop -t $out/share/applications
             for i in 16 32 48 64 96 128 256 512 1024; do
               install -D ${contents}/osu.png $out/share/icons/hicolor/''${i}x$i/apps/osu.png
             done
           '';
         };
-    packages.osufix = let
-      osu = self.packages.${system}.osu;
-    in
-      pkgs.stdenvNoCC.mkDerivation {
-        pname = "osufix";
-        version = osu.version;
-        dontUnpack = true;
-        dontBuild = true;
-        nativeBuildInputs = [pkgs.makeWrapper pkgs.copyDesktopItems];
-        desktopItems = [
-          (pkgs.makeDesktopItem {
-            name = "osufix";
-            desktopName = "osufix";
-            exec = "osufix";
-            icon = "osu";
-            comment = "osu!lazer launcher that prefers the NVIDIA dGPU on hybrid systems (Wayland)";
-            categories = ["Game"];
-            type = "Application";
-          })
-        ];
-        installPhase = ''
-          runHook preInstall
-          mkdir -p $out/bin
-          makeWrapper ${lib.getExe' osu "osu!"} $out/bin/osufix \
-            --set __NV_PRIME_RENDER_OFFLOAD 1 \
-            --set __VK_LAYER_NV_optimus NVIDIA_only \
-            --set VK_ICD_FILENAMES /run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json \
-            --set VK_DRIVER_FILES /run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json
-          runHook postInstall
-        '';
-        meta = {
-          description = "osu!lazer launcher that prefers the NVIDIA dGPU on hybrid systems (Wayland)";
-          mainProgram = "osufix";
-          platforms = ["x86_64-linux"];
-        };
-      };
     packages.tosu = let
       pname = "tosu";
       version = "4.25.1";
@@ -333,15 +291,12 @@
         default = false;
         description = "Enable native Wayland support via SDL_VIDEODRIVER";
       };
-      osufix.enable = lib.mkEnableOption "osu!lazer launcher that prefers the NVIDIA dGPU on hybrid systems (Wayland, osufix)";
     };
 
     config = lib.mkIf config.programs.osu.enable {
-      environment.systemPackages =
-        [self.packages.${pkgs.stdenv.hostPlatform.system}.osu]
-        ++ lib.optionals config.programs.osu.osufix.enable [
-          self.packages.${pkgs.stdenv.hostPlatform.system}.osufix
-        ];
+      environment.systemPackages = [
+        self.packages.${pkgs.stdenv.hostPlatform.system}.osu
+      ];
     };
   };
   flake.nixosModules.osumania-map-analyser = {
@@ -355,7 +310,7 @@
       user = lib.mkOption {
         type = lib.types.str;
         description = "The user account whose ~/.local/share/tosu/static/ the plugin should be linked into.";
-        example = "catfr";
+        example = "yonluc";
       };
     };
     config = lib.mkIf config.programs.tosuPlugins.maniaMapAnalyser.enable (
